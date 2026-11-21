@@ -51,9 +51,11 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: 'tmdb-images',
-              expiration: { maxEntries: 600, maxAgeSeconds: 30 * DAY, purgeOnQuotaError: true },
-              // Images are requested with CORS, so only real 200s are stored (no padded opaque entries)
-              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 300, maxAgeSeconds: 30 * DAY, purgeOnQuotaError: true },
+              // Images are requested without CORS: TMDB only sends Access-Control-Allow-Origin when an
+              // Origin header is present and omits Vary: Origin, so a CORS <img> breaks whenever the
+              // browser already holds a non-CORS copy. Opaque (status 0) responses must be cacheable.
+              cacheableResponse: { statuses: [0, 200] },
             },
           },
           {

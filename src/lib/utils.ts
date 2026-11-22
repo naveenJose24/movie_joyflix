@@ -1,8 +1,8 @@
-import { IMG_BASE } from './constants';
+import { imgBase } from './imageFallback';
 import type { HistoryState, MediaItem, Tab } from './types';
 
 export function img(path: string | null | undefined, size = 'w500'): string | null {
-  return path ? `${IMG_BASE}${size}${path}` : null;
+  return path ? `${imgBase()}${size}${path}` : null;
 }
 
 export function imgFallback(path: string | null | undefined, size: string): string {

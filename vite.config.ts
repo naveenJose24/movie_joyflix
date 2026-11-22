@@ -5,6 +5,15 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 const DAY = 60 * 60 * 24;
 
+// Mirrors the /tmdb-img route in vercel.json so the image fallback also works in dev and preview
+const tmdbImageProxy = {
+  '/tmdb-img': {
+    target: 'https://image.tmdb.org',
+    changeOrigin: true,
+    rewrite: (path: string) => path.replace(/^\/tmdb-img/, '/t/p'),
+  },
+};
+
 export default defineConfig({
   plugins: [
     react(),
@@ -32,6 +41,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/tmdb-img\//],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
@@ -59,6 +69,16 @@ export default defineConfig({
             },
           },
           {
+            // Same images relayed through our own origin when the CDN is unreachable
+            urlPattern: /\/tmdb-img\//,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'tmdb-images-relay',
+              expiration: { maxEntries: 300, maxAgeSeconds: 30 * DAY, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\//,
             handler: 'StaleWhileRevalidate',
             options: {
@@ -75,6 +95,10 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
+    proxy: tmdbImageProxy,
+  },
+  preview: {
+    proxy: tmdbImageProxy,
   },
   envPrefix: ['VITE_', 'TAURI_'],
   build: {

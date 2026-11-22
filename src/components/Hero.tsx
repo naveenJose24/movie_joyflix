@@ -1,11 +1,15 @@
+import { useSyncExternalStore } from 'react';
 import { Check, Info, Play, Plus, Star } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useInWishlist } from '../store/wishlistStore';
+import { imgBase, subscribeImgBase } from '../lib/imageFallback';
 import { formatDate, img, isTV, scoreColor } from '../lib/utils';
 
 export function Hero() {
   const { heroItem, playItem, openModal, toggleWishlist, viewMode, currentTab } = useApp();
   const inList = useInWishlist(heroItem);
+  // The backdrop is a CSS background, so re-render when images switch to the fallback route
+  useSyncExternalStore(subscribeImgBase, imgBase);
 
   if (viewMode !== 'browse' || currentTab === 'list' || !heroItem) return null;
 

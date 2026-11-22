@@ -3,6 +3,7 @@
   "buildCommand": "bun run build",
   "outputDirectory": "dist",
   "routes": [
+    { "src": "/tmdb-img/(.*)", "dest": "https://image.tmdb.org/t/p/$1" },
     { "handle": "filesystem" },
     { "src": "/(.*)", "dest": "/index.html" }
   ]
